@@ -64,34 +64,57 @@ fun HewanListScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            when {
-                state.isLoading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+            // ===== SEARCH =====
+            OutlinedTextField(
+                value = state.query,
+                onValueChange = viewModel::onSearchChange,
+                placeholder = { Text("Cari nama, jenis, atau status...") },
+                singleLine = true,
+                trailingIcon = {
+                    if (state.query.isNotEmpty()) {
+                        TextButton(onClick = { viewModel.onSearchChange("") }) { Text("X") }
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            )
 
-                state.errorMessage != null -> Column(
-                    modifier = Modifier.align(Alignment.Center).padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(state.errorMessage ?: "", color = MaterialTheme.colorScheme.error)
-                    Spacer(Modifier.height(12.dp))
-                    Button(onClick = { viewModel.loadHewan() }) { Text("Coba lagi") }
-                }
+            Box(Modifier.fillMaxSize()) {
+                when {
+                    state.isLoading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
 
-                state.data.isEmpty() -> Text(
-                    "Belum ada data hewan.\nTekan + untuk menambah.",
-                    modifier = Modifier.align(Alignment.Center)
-                )
+                    state.errorMessage != null -> Column(
+                        modifier = Modifier.align(Alignment.Center).padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(state.errorMessage ?: "", color = MaterialTheme.colorScheme.error)
+                        Spacer(Modifier.height(12.dp))
+                        Button(onClick = { viewModel.loadHewan() }) { Text("Coba lagi") }
+                    }
 
-                else -> LazyColumn(
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(state.data, key = { it.id }) { hewan ->
-                        HewanCard(hewan = hewan, onClick = { onItemClick(hewan.id) })
+                    state.data.isEmpty() -> Text(
+                        "Belum ada data hewan.\nTekan + untuk menambah.",
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+
+                    state.filtered.isEmpty() -> Text(
+                        "Tidak ada hewan yang cocok dengan \"${state.query}\"",
+                        modifier = Modifier.align(Alignment.Center).padding(24.dp)
+                    )
+
+                    else -> LazyColumn(
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(state.filtered, key = { it.id }) { hewan ->
+                            HewanCard(hewan = hewan, onClick = { onItemClick(hewan.id) })
+                        }
                     }
                 }
             }
