@@ -1,4 +1,3 @@
-
 package com.example.ucp2pam.data.model
 
 data class LoginResponse(
@@ -8,6 +7,6 @@ data class LoginResponse(
 )
 
 data class LoginUser(
-    val id: Int,
+    val id: String,
     val username: String
 )
