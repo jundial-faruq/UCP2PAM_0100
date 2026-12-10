@@ -1,4 +1,3 @@
-
 package com.example.ucp2pam.ui.login
 
 import androidx.compose.foundation.layout.*
@@ -6,6 +5,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun LoginScreen(
+    uiState: LoginUiState = LoginUiState(),
     onLogin: (String, String) -> Unit = { _, _ -> }
 ) {
     var email by remember { mutableStateOf("") }
@@ -56,23 +57,36 @@ fun LoginScreen(
             label = { Text("Password") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            visualTransformation =
-                PasswordVisualTransformation()
+            visualTransformation = PasswordVisualTransformation()
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(16.dp))
+
+        if (uiState.errorMessage != null) {
+            Text(
+                text = uiState.errorMessage,
+                color = Color.Red
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+        }
 
         Button(
-            onClick = {
-                onLogin(email, password)
-            },
+            onClick = { onLogin(email, password) },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),
             enabled = email.isNotBlank() &&
-                    password.isNotBlank()
+                    password.isNotBlank() &&
+                    !uiState.isLoading
         ) {
-            Text("Login")
+            if (uiState.isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(24.dp),
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Text("Login")
+            }
         }
     }
 }
