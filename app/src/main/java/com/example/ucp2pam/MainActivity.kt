@@ -8,9 +8,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.ucp2pam.ui.login.LoginScreen
+import com.example.ucp2pam.ui.login.LoginViewModel
 import com.example.ucp2pam.ui.theme.UCP2PAMTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,29 +22,25 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             UCP2PAMTheme {
+                val loginViewModel: LoginViewModel = viewModel()
+                val uiState by loginViewModel.uiState.collectAsState()
+
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                    if (uiState.isLoginSuccess) {
+                        Text(
+                            text = "Login berhasil!",
+                            modifier = Modifier.padding(innerPadding)
+                        )
+                    } else {
+                        LoginScreen(
+                            uiState = uiState,
+                            onLogin = { email, password ->
+                                loginViewModel.login(email, password)
+                            }
+                        )
+                    }
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    UCP2PAMTheme {
-        Greeting("Android")
     }
 }
